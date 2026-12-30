@@ -160,8 +160,8 @@ st.caption(f"{category} · {source} · {published}")
 
 st.markdown(f"### {title}")
 
-    if summary:
-        st.write(summary[:500])
+if summary:
+    st.write(summary[:500])
 
     col1, col2 = st.columns([1, 4])
 
