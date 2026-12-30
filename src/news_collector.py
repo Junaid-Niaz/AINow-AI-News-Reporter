@@ -8,6 +8,87 @@ import requests
 import feedparser
 from googlenewsdecoder import gnewsdecoder
 
+from html.parser import HTMLParser
+from urllib.parse import urljoin, urlparse
+
+
+class ArticleImageParser(HTMLParser):
+    """Find the main image from publisher HTML metadata."""
+
+    def __init__(self):
+        super().__init__()
+        self.image_url = ""
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+
+        if tag.lower() == "meta":
+            key = (
+                attrs.get("property", "")
+                or attrs.get("name", "")
+            ).lower()
+
+            if key in ("og:image", "twitter:image"):
+                self.image_url = attrs.get("content", "")
+        
+        elif tag.lower() == "img" and not self.image_url:
+            self.image_url = (
+                attrs.get("src", "")
+                or attrs.get("data-src", "")
+            )
+
+
+def get_article_image(entry, article_url):
+    """Find an article image from RSS data or publisher metadata."""
+
+    # 1. Check RSS media thumbnail.
+    for item in entry.get("media_thumbnail", []):
+        image = item.get("url")
+        if image:
+            return image
+
+    # 2. Check RSS media content.
+    for item in entry.get("media_content", []):
+        image = item.get("url")
+        if image:
+            return image
+
+    # 3. Check RSS image enclosure.
+    for item in entry.get("links", []):
+        if item.get("type", "").startswith("image/"):
+            if item.get("href"):
+                return item["href"]
+
+    # 4. Try publisher page metadata.
+    if not article_url.startswith(("http://", "https://")):
+        return ""
+
+    if "news.google.com" in urlparse(article_url).netloc:
+        return ""
+
+    try:
+        response = requests.get(
+            article_url,
+            timeout=5,
+            headers={"User-Agent": "Mozilla/5.0"}
+        )
+        response.raise_for_status()
+
+        parser = ArticleImageParser()
+        parser.feed(response.text)
+
+        if parser.image_url:
+            return urljoin(article_url, parser.image_url)
+
+    except requests.RequestException:
+        pass
+
+    except Exception:
+        pass
+
+    return ""
+
+
 
 RSS_URL = (
     "https://news.google.com/rss/search"
