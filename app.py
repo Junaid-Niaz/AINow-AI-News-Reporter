@@ -147,8 +147,18 @@ def render_article(article, location):
 
     st.markdown('<div class="article-card">', unsafe_allow_html=True)
 
-    st.caption(f"{category}  ·  {source}  ·  {published}")
-    st.markdown(f"### {title}")
+    # Display article image above the headline.
+image_url = article.get("image_url", "")
+
+if image_url and image_url.startswith(("http://", "https://")):
+    st.image(
+        image_url,
+        use_container_width=True
+    )
+
+st.caption(f"{category} · {source} · {published}")
+
+st.markdown(f"### {title}")
 
     if summary:
         st.write(summary[:500])
