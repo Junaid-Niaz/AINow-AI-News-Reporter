@@ -157,6 +157,7 @@ def collect_news(query="artificial intelligence", limit=15, timeout=15):
             articles.append({
                 "title": title,
                 "link": article_link,
+                "image_url": get_article_image(entry, article_link),
                 "summary": entry.get("summary", ""),
                 "source": source_info.get(
                     "title", "Google News RSS"
