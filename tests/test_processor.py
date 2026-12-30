@@ -10,3 +10,17 @@ class ProcessorTests(unittest.TestCase):
     def test_search(self): self.assertEqual(len(search_articles(self.items, "football")), 1)
     def test_category(self): self.assertEqual(categorize_article(self.items[0]), "Generative AI")
 if __name__ == "__main__": unittest.main()
+    
+    def test_html_cleaning(self):
+        from src.news_processor import clean_html
+
+        raw = (
+            '<a href="https://example.com">AI research</a>'
+            '<font color="#666666"> - Example News</font>'
+        )
+
+        result = clean_html(raw)
+
+        self.assertEqual(result, "AI research - Example News")
+        self.assertNotIn("<a", result)
+        self.assertNotIn("<font", result)
