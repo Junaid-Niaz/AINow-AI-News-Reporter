@@ -9,6 +9,7 @@ from src.news_processor import (
     filter_ai_news,
     search_articles,
     categorize_article,
+    clean_html,
 )
 from src.storage import load_saved_articles, save_saved_articles
 
@@ -136,7 +137,9 @@ def save_one_article(article):
 def render_article(article, location):
     """Display an article and its actions."""
     title = article.get("title", "Untitled article")
-    summary = article.get("summary", "No summary available.")
+    summary = clean_html(
+    article.get("summary", "")
+) or "No summary available."
     link = article.get("link", "")
     source = article.get("source", "Unknown source")
     published = article.get("published", "Date unavailable")
