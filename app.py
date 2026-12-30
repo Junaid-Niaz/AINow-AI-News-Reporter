@@ -134,12 +134,12 @@ def save_one_article(article):
     return False
 
 
+
 def render_article(article, location):
-    """Display an article and its actions."""
+    """Display a news article with its image and actions."""
+
     title = article.get("title", "Untitled article")
-    summary = clean_html(
-    article.get("summary", "")
-) or "No summary available."
+    summary = clean_html(article.get("summary", ""))
     link = article.get("link", "")
     source = article.get("source", "Unknown source")
     published = article.get("published", "Date unavailable")
@@ -147,23 +147,23 @@ def render_article(article, location):
 
     st.markdown('<div class="article-card">', unsafe_allow_html=True)
 
-    # Display article image above the headline.
-image_url = article.get("image_url", "")
+    # Article image at the top
+    image_url = article.get("image_url", "")
 
-if image_url and image_url.startswith(("http://", "https://")):
-    st.image(
-        image_url,
-        use_container_width=True
-    )
+    if image_url and image_url.startswith(("http://", "https://")):
+        try:
+            st.image(image_url, use_container_width=True)
+        except Exception:
+            st.caption("Article image unavailable")
 
-st.caption(f"{category} · {source} · {published}")
+    # Headline and article information
+    st.caption(f"{category} · {source} · {published}")
+    st.markdown(f"### {title}")
 
-st.markdown(f"### {title}")
+    if summary:
+        st.write(summary[:500])
 
-if summary:
-    st.write(summary[:500])
-
-    col1, col2 = st.columns([1, 4])
+    col1, col2 = st.columns([1, 1])
 
     with col1:
         if link and link.startswith(("http://", "https://")):
@@ -177,6 +177,7 @@ if summary:
 
     with col2:
         key = article_key(article)
+
         saved_keys = {
             article_key(item)
             for item in st.session_state.saved_articles
@@ -187,15 +188,16 @@ if summary:
                 st.caption("✓ Already saved")
             elif st.button("＋ Save article", key=f"save_{key}"):
                 if save_one_article(article):
-                    st.toast("Article saved to your collection!")
+                    st.toast("Article saved successfully!")
                     st.rerun()
                 else:
-                    st.error("Could not save this article.")
+                    st.error("Unable to save article.")
 
         elif location == "saved":
             if st.button("Remove saved article", key=f"remove_{key}"):
                 updated = [
-                    item for item in st.session_state.saved_articles
+                    item
+                    for item in st.session_state.saved_articles
                     if article_key(item) != key
                 ]
 
@@ -204,7 +206,7 @@ if summary:
                     st.toast("Article removed.")
                     st.rerun()
                 else:
-                    st.error("Could not update saved articles.")
+                    st.error("Unable to remove article.")
 
     st.markdown("</div>", unsafe_allow_html=True)
     st.divider()
